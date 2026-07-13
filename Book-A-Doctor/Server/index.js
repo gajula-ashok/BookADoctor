@@ -1,39 +1,27 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const cors = require("cors");
-const dotenv = require("dotenv");
-
-const connectToDB = require("./config/connectToDB");
-
-dotenv.config();
-
-connectToDB();
+require("dotenv").config();
 
 const app = express();
 
+// Middleware
 app.use(cors());
-
 app.use(express.json());
 
-app.use(express.urlencoded({ extended: true }));
+// Routes
+const userRoutes = require("./routes/userRoutes");
+app.use("/api/user", userRoutes);
 
-app.use("/uploads", express.static("uploads"));
+// 1. MongoDB Connection - FIXED
+const MONGO_URL = process.env.MONGO_URL;
 
-app.use("/api/user", require("./routes/userRoutes"));
+mongoose.connect(MONGO_URL) // <-- removed the options object
+.then(() => console.log("MongoDB Connected Successfully"))
+.catch((err) => console.log("MongoDB Connection Error: ", err));
 
-app.use("/api/doctor", require("./routes/doctorRoutes"));
-
-app.use("/api/admin", require("./routes/adminRoutes"));
-
-app.get("/", (req, res) => {
-
-    res.send("Book Doctor API Running");
-
-});
-
+// 2. Start Server
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
-
-    console.log(`Server Running on Port ${PORT}`);
-
+  console.log(`Server Running on Port ${PORT}`);
 });

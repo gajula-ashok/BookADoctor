@@ -1,83 +1,96 @@
-function DoctorList() {
-  const doctors = [
-    {
-      id: 1,
-      name: "Dr. Rajesh Kumar",
-      specialization: "Cardiologist",
-      experience: "10 Years",
-    },
-    {
-      id: 2,
-      name: "Dr. Priya Sharma",
-      specialization: "Dermatologist",
-      experience: "8 Years",
-    },
-    {
-      id: 3,
-      name: "Dr. Arun Reddy",
-      specialization: "Orthopedic",
-      experience: "12 Years",
-    },
-    {
-      id: 4,
-      name: "Dr. Sneha Patel",
-      specialization: "Pediatrician",
-      experience: "7 Years",
-    },
-  ];
+import { useState, useEffect } from "react";
+import axios from "axios";
 
-  const styles = {
-    container: {
-      padding: "30px",
-      background: "#f5f7fa",
-      minHeight: "100vh",
-      fontFamily: "Arial, sans-serif",
-    },
-    title: {
-      textAlign: "center",
-      color: "#0d6efd",
-      marginBottom: "30px",
-    },
-    card: {
-      background: "#fff",
-      padding: "20px",
-      borderRadius: "10px",
-      marginBottom: "20px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-    },
-    button: {
-      background: "#0d6efd",
-      color: "#fff",
-      border: "none",
-      padding: "10px 20px",
-      borderRadius: "5px",
-      cursor: "pointer",
-      marginTop: "10px",
-    },
+function DoctorList() {
+  const [doctors, setDoctors] = useState([]);
+
+  const fetchDoctors = async () => {
+    try {
+      const response = await axios.get(
+        "http://localhost:5000/api/user/doctors"
+      );
+      setDoctors(response.data.doctors);
+    } 
+    catch (error) {
+      alert("Failed to load doctors");
+      console.log(error)
+    }
+  };
+
+  useEffect(() => {
+    fetchDoctors();
+  }, []);
+
+  const bookAppointment = async (doctorId) => {
+    const date = prompt("Enter Appointment Date (YYYY-MM-DD)");
+    const time = prompt("Enter Appointment Time (HH:MM)");
+
+    if (!date || !time) return;
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await axios.post(
+        "http://localhost:5000/api/user/book-appointment",
+        { doctorId, date, time },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      alert(response.data.message);
+    } catch (error) {
+      alert(error.response?.data?.message || "Booking Failed");
+    }
   };
 
   return (
-    <div style={styles.container}>
-      <h2 style={styles.title}>Available Doctors</h2>
+    <div className="container mt-4">
+      <h2 className="text-center mb-4">Available Doctors</h2>
 
-      {doctors.map((doctor) => (
-        <div key={doctor.id} style={styles.card}>
-          <h3>{doctor.name}</h3>
-          <p>
-            <strong>Specialization:</strong> {doctor.specialization}
-          </p>
-          <p>
-            <strong>Experience:</strong> {doctor.experience}
-          </p>
+      <div className="row">
+        {doctors.length === 0 ? (
+          <h5 className="text-center">No Doctors Available</h5>
+        ) : (
+          doctors.map((doctor) => (
+            <div className="col-md-4 mb-4" key={doctor._id}>
+              <div className="card shadow p-3">
+                <img
+                  src={`http://localhost:5000/uploads/${doctor.image}`}
+                  alt="Doctor"
+                  className="card-img-top"
+                  style={{ height: "250px", objectFit: "cover" }}
+                />
 
-          <button
-            style={styles.button}
-            onClick={() => alert(`Appointment booked with ${doctor.name}`)}
-          >
-            Book Appointment
-          </button>
-        </div>
-      ))}
+                <div className="card-body">
+                  <h5>{doctor.name}</h5>
+
+                  <p>
+                    <strong>Specialization:</strong> {doctor.specialization}
+                  </p>
+
+                  <p>
+                    <strong>Experience:</strong> {doctor.experience} Years
+                  </p>
+
+                  <p>
+                    <strong>Fees:</strong> ₹{doctor.fees}
+                  </p>
+
+                  <button
+                    className="btn btn-primary w-100"
+                    onClick={() => bookAppointment(doctor._id)}
+                  >
+                    Book Appointment
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }
