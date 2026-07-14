@@ -22,6 +22,10 @@ const doctorSchema = new mongoose.Schema(
         type:String,
         required:true
     },
+    address: {
+    type: String,
+    required: true
+    },
 
     specialization:{
         type:String,
@@ -36,6 +40,10 @@ const doctorSchema = new mongoose.Schema(
     fees:{
         type:Number,
         required:true
+    },
+    timings: {
+    type: [String],
+    required: true
     },
 
     about:{
