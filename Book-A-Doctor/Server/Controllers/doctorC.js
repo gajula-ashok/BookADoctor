@@ -15,9 +15,11 @@ const applyDoctor = async (req, res) => {
             name,
             email,
             phone,
+            address,
             specialization,
             experience,
             fees,
+            timings,
             about
         } = req.body;
 
