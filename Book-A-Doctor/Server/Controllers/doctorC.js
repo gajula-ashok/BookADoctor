@@ -49,11 +49,15 @@ const applyDoctor = async (req, res) => {
 
             phone,
 
+            address,
+
             specialization,
 
             experience,
 
             fees,
+
+            timings,
 
             about,
 
