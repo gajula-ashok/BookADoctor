@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Contact() {
   const [form, setForm] = useState({
@@ -7,6 +8,7 @@ function Contact() {
     subject: "",
     message: "",
   });
+   const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -21,6 +23,7 @@ function Contact() {
       subject: "",
       message: "",
     });
+    navigate("/userHome");
   };
 
   const styles = {
